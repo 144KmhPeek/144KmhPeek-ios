@@ -1,0 +1,21 @@
+name: Build Dylib
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Theos Kur ve Derle
+        run: |
+          git clone --recursive https://github.com/theos/theos.git ~/theos
+          curl -LO https://github.com/theos/sdks/archive/master.zip
+          unzip -q master.zip && mv sdks-master/*.sdk ~/theos/sdks/
+          export THEOS=~/theos
+          make package FINALPACKAGE=1
+          mkdir -p output && find .theos/obj -name "*.dylib" -exec cp {} output/ \;
+      - name: Dylib Indir
+        uses: actions/upload-artifact@v4
+        with:
+          name: KendiHilem-Dylib
+          path: output/*.dylib
